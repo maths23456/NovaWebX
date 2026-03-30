@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopCompare - Best Price Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 20px 70px 20px 20px;
+            font-size: 1.1em;
+            border: 3px solid #e0e0e0;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .supported-stores {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .store-logo {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-radius: 25px;
+            font-weight: bold;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .store-logo:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .results {
+            padding: 40px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .best-deal {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.3);
+        }
+
+        .best-deal h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .best-price {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .store-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .store-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+        }
+
+        .store-card.best {
+            border-color: #4ecdc4;
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(78, 205, 196, 0.3);
+        }
+
+        .store-card.best::before {
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            height: 6px;
+        }
+
+        .store-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .store-logo-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .price {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .available {
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+
+        .not-available {
+            color: #ff6b6b;
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .search-section, .results { padding: 20px; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 ShopCompare</h1>
+            <p>Find the BEST PRICE across all shopping apps instantly!</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" id="productUrl" placeholder="🔗 Paste product link from Amazon, Flipkart, Myntra, etc...">
+                <button class="search-btn" onclick="comparePrices()">Compare Prices</button>
+            </div>
+            <div class="supported-stores">
+                <div class="store-logo">🛒 Amazon</div>
+                <div class="store-logo">📦 Flipkart</div>
+                <div class="store-logo">👗 Myntra</div>
+                <div class="store-logo">👟 Ajio</div>
+                <div class="store-logo">💰 Meesho</div>
+                <div class="store-logo">🎮 Nykaa</div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>🔍 Searching for best deals across all stores...</p>
+        </div>
+
+        <div class="results" id="results">
+            <!-- Results will be populated here -->
+        </div>
+    </div>
+
+    <script>
+        // Mock data for demonstration (In real app, this would come from APIs)
+        const mockStoreData = {
+            amazon: { name: 'Amazon', price: 1299, available: true },
+            flipkart: { name: 'Flipkart', price: 1199, available: true },
+            myntra: { name: 'Myntra', price: 1399, available: true },
+            ajio: { name: 'Ajio', price: 1249, available: true },
+            meesho: { name: 'Meesho', price: 1150, available: true },
+            nykaa: { name: 'Nykaa', price: null, available: false }
+        };
+
+        function comparePrices() {
+            const url = document.getElementById('productUrl').value.trim();
+            
+            if (!url) {
+                alert('Please paste a product link first!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                displayResults();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').classList.add('show');
+            }, 2000);
+        }
+
+        function displayResults() {
+            const resultsDiv = document.getElementById('results');
+            
+            // Find best price
+            let bestPrice = Infinity;
+            let bestStore = null;
+            
+            Object.values(mockStoreData).forEach(store => {
+                if (store.available && store.price < bestPrice) {
+                    bestPrice = store.price;
+                    bestStore = store;
+                }
+            });
+
+            let html = `
+                <div class="best-deal">
+                    <h2>🎉 Best Deal Found!</h2>
+                    <div class="best-price">₹${bestPrice}</div>
+                    <div>Available at <strong>${bestStore.name}</strong></div>
+                </div>
+            `;
+
+            // Comparison grid
+            html += '<div class="comparison-grid">';
+            Object.values(mockStoreData).forEach(store => {
+                const isBest = store.available && store.price === bestPrice;
+                const priceClass = store.available ? 'available' : 'not-available';
+                const priceDisplay = store.available ? `₹${store.price}` : 'Not Available';
+                
+                html += `
+                    <div class="store-card ${isBest ? 'best' : ''}">
+                        <div class="store-name">
+                            <div class="store-logo-icon">${store.name.charAt(0)}</div>
+                            ${store.name}
+                        </div>
+                        <div class="price ${priceClass}">${priceDisplay}</div>
+                        <div>${store.available ? '✅ In Stock' : '❌ Not Available'}</div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Allow Enter key to search
+        document.getElementById('productUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                comparePrices();
+            }
+        });
+
+        // Example usage - auto-fill with sample link
+        document.getElementById('productUrl').value = 'https://www.amazon.in/sample-product-link';
+    </script>
+</body>
+</html>
